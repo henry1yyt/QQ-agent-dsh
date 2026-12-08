@@ -247,6 +247,13 @@ async function main() {
     // 所以测试也必须按配置来，否则测的是不存在的语义。
     const { setSkillEnabled } = await import('../src/skills/config.js');
     const id = skillWithTools.id;
+    // ⚠️ 先**确保它是启用状态**再断言"启用时工具可用"。
+    //    以前这里直接读当前状态：只要第一个注册了工具的技能恰好是默认关闭的
+    //    （例如 enabledByDefault: false 的插件按字母序排在最前），
+    //    这条断言就会把"技能没开"误报成"工具坏了"。
+    //    断言的前提必须由测试自己建立，不能依赖机器上的历史配置。
+    setSkillEnabled(id, true);
+    await skillManager.activate(id, {});
     const before = (skillWithTools.toolIds || []).map((t) => getToolAvailability(t, baseCtx).enabled);
     check(before.every(Boolean), `技能 ${id} 启用时它的工具可用`, JSON.stringify(before));
 
@@ -433,10 +440,16 @@ async function main() {
     //   b) 任何模块以 api.capability('X') 的形式取用（含自己消费自己）。
     const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const moduleText = moduleSrc.join('\n');
+    const manifestText = skills.map((s) => JSON.stringify(s.commands || s.manifest?.commands || [])).join('\n');
     const consumersOf = (cap) => {
       if (consumerText.includes(`'${cap}'`) || consumerText.includes(`"${cap}"`)) return true;
       // 注意大小写：核心写的是 skillManager.getCapabilityProviders(...) —— 大写的 C
-      return new RegExp(`[Cc]apability\\(\\s*['"]${esc(cap)}['"]`).test(moduleText);
+      if (new RegExp(`[Cc]apability\\(\\s*['"]${esc(cap)}['"]`).test(moduleText)) return true;
+      // 「指令插件」的能力**不靠代码里直接调用** —— 它由「指令前置」按 commands[].capability
+      // 从清单里取出来再调 api.capability(capability, payload)（capability 是个变量）。
+      // 只要某个清单的 commands[] 里出现了这个能力名，就算有消费方，否则插件作者
+      // 每写一条指令都会被判成"孤儿能力"。
+      return new RegExp(`"capability"\\s*:\\s*"${esc(cap)}"`).test(manifestText);
     };
 
     // 核心启动时会主动问的能力（工具可用性判定链用的那批），属于"框架级消费"

@@ -1,0 +1,81 @@
+{
+  "id": "acm-daily-cmd",
+  "name": "ACM 每日一题 · 指令",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "utility",
+  "description": "提供 /每日一题 与 /题解 两条确定性指令（不走模型，立即命中）。查询 DLU ACM Studio 的每日一题、原题链接与题解状态。依赖「指令前置」；令牌与群范围在设置页配置，也可用环境变量 ACM_DAILY_BOT_TOKEN / ACM_DAILY_ALLOWED_GROUPS。",
+  "author": "henry1yyt",
+  "enabledByDefault": false,
+  "capabilities": [
+    "command.acm-daily.today",
+    "command.acm-daily.solution"
+  ],
+  "requires": ["command.dispatch"],
+  "permissions": ["web_fetch"],
+  "commands": [
+    {
+      "id": "daily",
+      "word": "每日一题",
+      "capability": "command.acm-daily.today",
+      "description": "查询 DLU ACM Studio 的每日一题：题名、原题链接与题解状态。不写日期就是北京时间今天。",
+      "argsHint": "[YYYY-MM-DD]",
+      "examples": ["/每日一题", "/每日一题 2026-11-20"],
+      "permission": 0,
+      "timeoutMs": 15000,
+      "args": {
+        "pattern": "^(?:\\d{4}-\\d{2}-\\d{2})?$",
+        "flags": "",
+        "strict": true,
+        "usage": "/每日一题 [YYYY-MM-DD]（不写就是今天）"
+      },
+      "scope": { "mode": "inherit", "groups": [], "friends": [] }
+    },
+    {
+      "id": "solution",
+      "word": "题解",
+      "capability": "command.acm-daily.solution",
+      "description": "查某天的题解：未到开放时间会说明北京时间几点开放，已公布则给出题解链接。",
+      "argsHint": "[YYYY-MM-DD]",
+      "examples": ["/题解", "/题解 2026-11-20"],
+      "permission": 0,
+      "timeoutMs": 15000,
+      "args": {
+        "pattern": "^(?:\\d{4}-\\d{2}-\\d{2})?$",
+        "flags": "",
+        "strict": true,
+        "usage": "/题解 [YYYY-MM-DD]（不写就是今天）"
+      },
+      "scope": { "mode": "inherit", "groups": [], "friends": [] }
+    }
+  ],
+  "settings": {
+    "apiRoot": "https://acmstudio.xyz/api/v1/bot/daily-problems/",
+    "token": "",
+    "allowedGroups": "",
+    "timeoutMs": 6000
+  },
+  "configSchema": {
+    "apiRoot": {
+      "type": "string",
+      "label": "接口根地址",
+      "description": "默认 https://acmstudio.xyz/api/v1/bot/daily-problems/ 。本地联调可改成 http://127.0.0.1:端口/api/v1/bot/daily-problems/ 。"
+    },
+    "token": {
+      "type": "string",
+      "label": "机器人令牌",
+      "description": "ACM 服务端签发的 Bearer 令牌（形如 dlu_daily_xxx）。环境变量 ACM_DAILY_BOT_TOKEN 优先。",
+      "secret": true
+    },
+    "allowedGroups": {
+      "type": "string",
+      "label": "允许查询的群",
+      "description": "英文逗号分隔的群号，留空 = 不限制群。也可用环境变量 ACM_DAILY_ALLOWED_GROUPS，两者合并。"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "label": "请求超时（毫秒）",
+      "description": "默认 6000，范围 1000~30000。"
+    }
+  }
+}

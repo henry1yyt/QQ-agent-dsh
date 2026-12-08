@@ -78,7 +78,9 @@
     "test:safefile": "node test/safe-fetch-file-test.mjs",
     "test:sender": "node test/sender-file-uri-test.mjs && node test/sender-send-path-test.mjs",
     "check:load": "node scripts/preload-check.mjs",
-    "test:wakesem": "node test/wake-semantics-test.mjs"
+    "test:wakesem": "node test/wake-semantics-test.mjs",
+    "test:acm": "node skills/acm-daily/tests/daily-api.test.mjs && node plugins/acm-daily/tests/wiring.test.mjs",
+    "test:gateway": "node plugins/command-gateway-1.7.0/tests/scope-args.test.mjs && node plugins/command-gateway-1.7.0/tests/settings-ui-render.test.mjs && node plugins/command-gateway-1.7.0/tests/settings-ui-badges.test.mjs"
   },
   "dependencies": {
     "js-yaml": "^5.4.1",

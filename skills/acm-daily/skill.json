@@ -1,0 +1,57 @@
+{
+  "id": "acm-daily",
+  "name": "ACM 每日一题",
+  "version": "1.0.0",
+  "apiVersion": 1,
+  "category": "knowledge",
+  "description": "查询 DLU ACM Studio 的今日题、历史题和已公布题解链接。回答时会给出原题链接与题解状态（未到开放时间会说明北京时间几点开放）。",
+  "enabledByDefault": false,
+  "permissions": ["web_fetch"],
+  "settings": {
+    "apiRoot": "https://acmstudio.xyz/api/v1/bot/daily-problems/",
+    "token": "",
+    "allowedGroups": "",
+    "timeoutMs": 6000
+  },
+  "configSchema": {
+    "apiRoot": {
+      "type": "string",
+      "label": "接口根地址",
+      "description": "默认 https://acmstudio.xyz/api/v1/bot/daily-problems/ 。本地联调时可改成 http://127.0.0.1:端口/api/v1/bot/daily-problems/ ，末尾斜杠可省略。"
+    },
+    "token": {
+      "type": "string",
+      "label": "机器人令牌",
+      "description": "ACM 服务端签发的 Bearer 令牌（形如 dlu_daily_xxx）。也可以用环境变量 ACM_DAILY_BOT_TOKEN 提供，环境变量优先。",
+      "secret": true
+    },
+    "allowedGroups": {
+      "type": "string",
+      "label": "允许查询的群",
+      "description": "英文逗号分隔的群号。留空 = 不限制群（建议配合「指令前置」的群白名单一起管）。也可以用环境变量 ACM_DAILY_ALLOWED_GROUPS 提供，两者会合并。"
+    },
+    "timeoutMs": {
+      "type": "number",
+      "label": "请求超时（毫秒）",
+      "description": "默认 6000，范围 1000~30000。网络差可以调大。"
+    }
+  },
+  "prompt": {
+    "sections": [
+      {
+        "id": "acm-daily-note",
+        "title": "ACM 每日一题",
+        "priority": 40,
+        "content": "当有人问「今天的每日一题」「昨天的题是什么」「2026-11-20 的题解」这类 DLU ACM Studio 每日一题相关问题时，调用 daily_problem 工具查询。不要凭记忆编题名或链接：题解链接必须用工具返回的 solution_url，未开放时只说北京时间几点开放。"
+      }
+    ]
+  },
+  "tools": [
+    {
+      "id": "daily_problem",
+      "name": "查询 ACM 每日一题",
+      "category": "knowledge",
+      "description": "查询 DLU ACM Studio 的每日一题：不传 day 查北京时间今天，传 YYYY-MM-DD 查指定日期。返回题名、原题链接、题解状态与题解链接。"
+    }
+  ]
+}
